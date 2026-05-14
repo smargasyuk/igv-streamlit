@@ -297,16 +297,21 @@ export default function(component) {
             .then(browser => {
                 igvWrapper._igvBrowser    = browser;
                 igvWrapper._igvConfigJson = configJson;
-                if (data.trackLocus) {
+                if (true) {
                     let _locusTid  = null;
                     let _lastLocus = null;
-                    browser.on('locuschange', (_frames, label) => {
+                    browser.on('locuschange', () => {
                         if (_locusTid) clearTimeout(_locusTid);
                         _locusTid = setTimeout(() => {
                             _locusTid = null;
-                            if (label === _lastLocus) return;
-                            _lastLocus = label;
-                            setStateValue('locus', label);
+                            
+                            const currentLocus = browser.referenceFrameList.map(f => f.getLocusString()).join(',');
+                            
+                            if (currentLocus === _lastLocus) return;
+                            _lastLocus = currentLocus;
+                            
+                            // console.log("Direct API Locus:", currentLocus); 
+                            setStateValue('locus', currentLocus);
                         }, 300);
                     });
                 }
